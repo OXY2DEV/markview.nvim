@@ -33,7 +33,7 @@ lx_str.buffer = -1;
 lx_str.superscript_singular = function (match)
 	---|fS
 
-	if !lx_str.cached_config.superscripts or !lx_str.cached_config.superscripts.enable then
+	if lx_str.cached_config.superscripts == nil or lx_str.cached_config.superscripts.enable ~= true then
 		return match;
 	end
 
@@ -48,7 +48,7 @@ end
 lx_str.superscript_braced = function (match)
 	---|fS
 
-	if !lx_str.cached_config.superscripts or !lx_str.cached_config.superscripts.enable then
+	if lx_str.cached_config.superscripts == nil or lx_str.cached_config.superscripts.enable ~= true then
 		return match;
 	end
 
@@ -75,7 +75,7 @@ end
 lx_str.subscript_singular = function (match)
 	---|fS
 
-	if !lx_str.cached_config.subscripts or !lx_str.cached_config.subscripts.enable then
+	if lx_str.cached_config.subscripts == nil or lx_str.cached_config.subscripts.enable ~= true then
 		return match;
 	end
 
@@ -90,7 +90,7 @@ end
 lx_str.subscript_braced = function (match)
 	---|fS
 
-	if !lx_str.cached_config.subscripts or !lx_str.cached_config.subscripts.enable then
+	if lx_str.cached_config.subscripts == nil or lx_str.cached_config.subscripts.enable ~= true then
 		return match;
 	end
 
@@ -119,9 +119,9 @@ lx_str.font = function (match)
 
 	local font_name = string.match(match, "\\(math[^%{]+)")
 
-	if !lx_str.cached_config.fonts or !lx_str.cached_config.fonts.enable then
+	if lx_str.cached_config.fonts == nil or lx_str.cached_config.fonts.enable ~= true then
 		return match;
-	elseif !lx_str.cached_config.fonts[font_name or ""] then
+	elseif lx_str.cached_config.fonts[font_name or ""] == nil then
 		return match;
 	end
 
@@ -140,9 +140,9 @@ lx_str.symbol = function (match)
 
 	local symbol_name = string.match(match, "\\([^%{]+)")
 
-	if !lx_str.cached_config.symbols or !lx_str.cached_config.symbols.enable then
+	if lx_str.cached_config.symbols == nil or lx_str.cached_config.symbols.enable ~= true then
 		return match;
-	elseif !symbols.entries[symbol_name or ""] then
+	elseif symbols.entries[symbol_name or ""] == nil then
 		return match;
 	end
 
@@ -172,7 +172,7 @@ lx_str.command = function (match)
 		});
 	end
 
-	if !lx_str.cached_config.commands or !lx_str.cached_config.commands.enable then
+	if lx_str.cached_config.commands == nil or lx_str.cached_config.commands.enable ~= true then
 		return match;
 	end
 
@@ -195,7 +195,7 @@ lx_str.command = function (match)
 		}
 	});
 
-	if !config then
+	if config == nil then
 		return match
 	end
 

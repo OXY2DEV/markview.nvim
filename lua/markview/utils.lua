@@ -465,7 +465,7 @@ utils.set_extmark_on_text = function (text, col_start, extmark)
 			output = string.sub(output, 0, start_col) .. as_text .. string.sub(output, (start_col + #as_text + 1));
 		elseif extmark.virt_text_pos == "inline" then
 			output = string.sub(output, 0, start_col) .. as_text .. string.sub(output, start_col);
-		elseif !extmark.virt_text_pos or extmark.virt_text_pos == "eol" then
+		elseif extmark.virt_text_pos == nil or extmark.virt_text_pos == "eol" then
 			output = output .. " " .. as_text;
 		end
 	end
