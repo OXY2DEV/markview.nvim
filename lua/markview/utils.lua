@@ -432,4 +432,45 @@ utils.set_extmark = function (buffer, ns, row_start, col_start, opts)
 	}, opts));
 end
 
+--- A simplified version of `nvim_buf_set_extmark()` but for use inside `tostring()`.
+---@param text string
+---@param col_start number
+---@param extmark vim.api.keyset.set_extmark
+---@return string
+utils.set_extmark_on_text = function (text, col_start, extmark)
+	local output = text;
+
+	local start_col = math.max(0, col_start);
+	local end_col = extmark.end_col or start_col;
+
+	if extmark.end_row and extmark.end_row > 0 then
+		end_col = #text;
+	end
+
+	end_col = end_col + 1;
+
+	if extmark.conceal then
+		output = string.sub(text, 0, start_col) .. string.sub(text, end_col)
+	end
+
+	if extmark.virt_text then
+		local as_text = "";
+
+		for _, item in ipairs(extmark.virt_text) do
+			as_text = as_text .. (item[1] or "")
+		end
+
+		-- NOTE: These may not be accurate 100% of the time
+		if extmark.virt_text_pos == "overlay" then
+			output = string.sub(output, 0, start_col) .. as_text .. string.sub(output, (start_col + #as_text + 1));
+		elseif extmark.virt_text_pos == "inline" then
+			output = string.sub(output, 0, start_col) .. as_text .. string.sub(output, start_col);
+		elseif !extmark.virt_text_pos or extmark.virt_text_pos == "eol" then
+			output = output .. " " .. as_text;
+		end
+	end
+
+	return output
+end
+
 return utils;

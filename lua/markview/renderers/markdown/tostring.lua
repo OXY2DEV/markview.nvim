@@ -7,6 +7,7 @@ Used for width calculations.
 > This returns a different value type(**string**) from `asciidoc.tostring()`(returning **[ string, string? ][]**).
 ]]
 local md_str = {};
+local lx_str = require("markview.renderers.latex.tostring")
 
 local function eval(tbl, ignore, ...)
 	---|fS
@@ -66,6 +67,8 @@ md_str.update_cache = function ()
 		internal_links = spec.get({ "markdown_inline", "internal_links" }, { fallback = nil }),
 		uri_autolinks = spec.get({ "markdown_inline", "uri_autolinks" }, { fallback = nil }),
 		tags = spec.get({ "markdown_inline", "tags" }, { fallback = nil }),
+
+		latex_inline = spec.get({ "latex", "inlines" }, { fallback = nil }),
 	};
 
 	---|fE
@@ -673,6 +676,8 @@ md_str.img_no_src = function (match)
 	---|fE
 end
 
+---@param match string
+---@return string
 md_str.img_src = function (match)
 	---|fS
 
@@ -700,6 +705,37 @@ md_str.img_src = function (match)
 
 			config.icon or "",
 			md_str.tostring(md_str.buffer, removed, false),
+
+			config.padding_right or "",
+			config.corner_right or "",
+		}, "");
+	else
+		return removed;
+	end
+
+	---|fE
+end
+
+---@param match string
+---@return string
+md_str.latex = function (match)
+	---|fS
+
+	local removed = string.gsub(match, "^%$+", ""):gsub("%$+$", "");
+
+	if md_str.cached_config and md_str.cached_config.inline_codes then
+		---@type markview.config.markdown_inline.inline_codes
+		local config = eval(md_str.cached_config.inline_codes, {}, md_str.buffer, {
+			class = "latex",
+			text = { match },
+		});
+
+		return table.concat({
+			config.corner_left or "",
+			config.padding_left or "",
+
+			config.icon or "",
+			lx_str.tostring(md_str.buffer, removed),
 
 			config.padding_right or "",
 			config.corner_right or "",
@@ -848,6 +884,9 @@ local strike = lpeg.C( lpeg.P("~~") * strike_content^1 * lpeg.P("~~") ) / md_str
 local tag_char = lpeg.R("09", "az", "AZ") + lpeg.S("_-");
 local tag = lpeg.C( at_valid * lpeg.P("#") * tag_char^1 * -lpeg.P("]]") ) / md_str.tag;
 
+local latex_content = lpeg.P("\\$") + (1 - lpeg.P("$"))
+local latex = lpeg.C( lpeg.P("$") * latex_content^0 * lpeg.P("$") ) / md_str.latex;
+
 local any = lpeg.P(1);
 
 local token = escape +
@@ -857,6 +896,7 @@ local token = escape +
 	footnote + img + hyperlink +
 	code +
 	bold_italic + bold + italic +
+	latex +
 	any;
 local inline = lpeg.Cs( token^0 );
 
