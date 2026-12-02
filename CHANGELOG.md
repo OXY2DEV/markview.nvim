@@ -1,5 +1,22 @@
 # Changelog
 
+## [29.1.0](https://github.com/OXY2DEV/markview.nvim/compare/v29.0.0...v29.1.0) (2026-12-02)
+
+
+### Features
+
+* **markdown, table:** Added latex support for Tables ([e22d67e](https://github.com/OXY2DEV/markview.nvim/commit/e22d67e951b38c8b1ec7bc3cf619296794c57cb0)), closes [#544](https://github.com/OXY2DEV/markview.nvim/issues/544)
+
+
+### Bug Fixes
+
+* **autocmds:** Redraw preview when a buffer is reloaded from disk ([#537](https://github.com/OXY2DEV/markview.nvim/issues/537)) ([aadb6d8](https://github.com/OXY2DEV/markview.nvim/commit/aadb6d817577d553bbef61e8b9073f1bf4b87e08))
+* **autocmds:** resolve buffer id via as_buf() in OptionSet and should_detach ([#541](https://github.com/OXY2DEV/markview.nvim/issues/541)) ([9cd60a0](https://github.com/OXY2DEV/markview.nvim/commit/9cd60a0ea05217e390126a5c29e0d2e323cc537f))
+* **extras, headings:** Fixed invalid `\n` during text replacement ([ecc5a88](https://github.com/OXY2DEV/markview.nvim/commit/ecc5a8867daa1856f8bcc5fdbceca8f5a5ce5f5d)), closes [#534](https://github.com/OXY2DEV/markview.nvim/issues/534)
+* Replaced `!` with correct lua operators ([120f9a1](https://github.com/OXY2DEV/markview.nvim/commit/120f9a1811e61859e3c68d7b0eae474068b41b95)), closes [#545](https://github.com/OXY2DEV/markview.nvim/issues/545)
+* **spec, to_static:** Boolean return values are now correctly handled ([#540](https://github.com/OXY2DEV/markview.nvim/issues/540)) ([f246f45](https://github.com/OXY2DEV/markview.nvim/commit/f246f453cbed97dbbd709cef75e3ea4a41dea4b0))
+* **spec:** Fixed return value of `preview.condition` ([a6dbc5a](https://github.com/OXY2DEV/markview.nvim/commit/a6dbc5a4a4828b474c81fbcec11546cbd9000e3b)), closes [#542](https://github.com/OXY2DEV/markview.nvim/issues/542)
+
 ## [29.0.0](https://github.com/OXY2DEV/markview.nvim/compare/v28.3.0...v29.0.0) (2026-10-08)
 
 
