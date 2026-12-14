@@ -631,6 +631,12 @@ return {
 		enable = true,
 		strict = false,
 
+		use_wrap_renderer = function ()
+			return vim.version.lt(
+				vim.v.version(),
+				{ 0, 13, 0 }
+			);
+		end,
 		block_decorator = true,
 		use_virt_lines = false,
 

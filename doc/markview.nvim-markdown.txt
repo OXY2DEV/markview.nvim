@@ -23,7 +23,7 @@ enable                                           *markview.nvim-markdown.enable*
 Enables previewing markdown.
 
 >lua
-	enable = true
+	enable = true,
 <
 
 --------------------------------------------------------------------------------
@@ -316,7 +316,14 @@ Demo {img:2}
 	        pad_hl = "MarkviewCode"
 	    },
 	
-	    style = "block",
+	    style = function (buf)
+	        if vim.o.wrap then
+	            return "simple";
+	        end
+	
+	        local win = require("markview.utils").buf_getwin(buf);
+	        return vim.wo[win].wrap == true and "simple" or "block";
+	    end,
 	    sign = true,
 	},
 <
@@ -343,7 +350,7 @@ code_blocks: block ~
 	---@field sign? boolean Enables signs for the code block?
 	---@field sign_hl? string Highlight group for the sign.
 	---
-	---@field style "block" Creates a block around the code block. Disabled when `wrap` is enabled.
+	---@field style "block" | fun(buf: integer, item: markview.parsed.markdown.code_blocks): "block" Creates a block around the code block. Disabled when `wrap` is enabled.
 	---
 	---@field default markview.config.markdown.code_blocks.opts
 	---@field [string] markview.config.markdown.code_blocks.opts
@@ -371,7 +378,7 @@ code_blocks: simple ~
 	---@field sign? boolean Enables signs for the code block?
 	---@field sign_hl? string Highlight group for the sign.
 	---
-	---@field style "simple" Only highlights the line. Enabled when `wrap` is enabled.
+	---@field style "simple" | fun(buf: integer, item: markview.parsed.markdown.code_blocks): "simple" Only highlights the line. Enabled when `wrap` is enabled.
 	---
 	---@field default markview.config.markdown.code_blocks.opts
 	---@field [string] markview.config.markdown.code_blocks.opts
@@ -388,18 +395,18 @@ You can also add line specific styles for different languages. Such as this one
 for diff files.
 
 >lua
-	    ["diff"] = {
-	        block_hl = function (_, line)
-	            if line:match("^%+") then
-	                return "MarkviewPalette4";
-	            elseif line:match("^%-") then
-	                return "MarkviewPalette1";
-	            else
-	                return "MarkviewCode";
-	            end
-	        end,
-	        pad_hl = "MarkviewCode"
-	    },
+	["diff"] = {
+	    block_hl = function (_, line)
+	        if line:match("^%+") then
+	            return "MarkviewPalette4";
+	        elseif line:match("^%-") then
+	            return "MarkviewPalette1";
+	        else
+	            return "MarkviewCode";
+	        end
+	    end,
+	    pad_hl = "MarkviewCode"
+	},
 <
 
 Each language has the following options.
@@ -1154,6 +1161,7 @@ tables                                           *markview.nvim-markdown.tables*
 	---@field enable boolean
 	---@field strict boolean When `true`, leading & trailing whitespaces are not considered part of the cell.
 	---
+	---@field use_wrap_renderer boolean | fun(): boolean Allows using the old wrap renderer(large tables were not rendered when `wrap` was enabled due to technical limitations). Should no longer be necessary after `0.13`.
 	---@field block_decorator boolean Whether to draw top & bottom border.
 	---@field use_virt_lines boolean Whether to use virtual lines for the borders.
 	---
@@ -1180,6 +1188,12 @@ Demo {img:3}
 	    enable = true,
 	    strict = false,
 	
+	    use_wrap_renderer = function ()
+	        return vim.version.lt(
+	            vim.v.version(),
+	            { 0, 13, 0 }
+	        );
+	    end,
 	    block_decorator = true,
 	    use_virt_lines = false,
 	

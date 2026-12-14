@@ -1565,20 +1565,20 @@ markdown.table = function (buffer, item)
 		if type(win) ~= "number" then
 			--- Window doesn't exist.
 			return;
-		elseif vim.wo[win].wrap == true then
-			--- BUG, wrap breaks table rendering.
+		elseif config.use_wrap_renderer == true and vim.wo[win].wrap == true then
+			-- BUG(NVIM, v0.13): wrap breaks table rendering.
 			is_wrapped = true;
 		end
 
 		local left_col;
 
 		vim.api.nvim_win_call(win, function ()
-			--- TODO, Find a more performant way to
-			--- get this value.
+			-- TODO: Find a more performant way to get this value.
 			left_col = vim.fn.winsaveview().leftcol;
 		end)
 
 		if type(left_col) == "number" and left_col > range.col_start then
+			vim.print(left_col)
 			return;
 		end
 	end

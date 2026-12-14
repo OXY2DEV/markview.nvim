@@ -313,6 +313,7 @@
 ---@field enable boolean
 ---@field strict boolean When `true`, leading & trailing whitespaces are not considered part of the cell.
 ---
+---@field use_wrap_renderer boolean | fun(): boolean Allows using the old wrap renderer(large tables were not rendered when `wrap` was enabled due to technical limitations). Should no longer be necessary after `0.13`.
 ---@field block_decorator boolean Whether to draw top & bottom border.
 ---@field use_virt_lines boolean Whether to use virtual lines for the borders.
 ---
