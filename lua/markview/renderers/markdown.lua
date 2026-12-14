@@ -1578,7 +1578,6 @@ markdown.table = function (buffer, item)
 		end)
 
 		if type(left_col) == "number" and left_col > range.col_start then
-			vim.print(left_col)
 			return;
 		end
 	end
