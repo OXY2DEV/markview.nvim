@@ -630,6 +630,7 @@ return {
 	tables = {
 		enable = true,
 		strict = false,
+		wrap = true,
 
 		use_wrap_renderer = function ()
 			return vim.version.lt(

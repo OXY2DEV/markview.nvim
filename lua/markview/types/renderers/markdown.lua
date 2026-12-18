@@ -311,6 +311,7 @@
 ---@class markview.config.markdown.tables
 ---
 ---@field enable boolean
+---@field wrap boolean Wrap wide tables into virtual lines (Neovim 0.11+). Defaults to true.
 ---@field strict boolean When `true`, leading & trailing whitespaces are not considered part of the cell.
 ---
 ---@field use_wrap_renderer boolean | fun(): boolean Allows using the old wrap renderer(large tables were not rendered when `wrap` was enabled due to technical limitations). Should no longer be necessary after `0.13`.
