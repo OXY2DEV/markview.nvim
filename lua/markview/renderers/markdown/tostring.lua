@@ -816,8 +816,40 @@ local s_bold_italic = lpeg.C( flank_open(lpeg.P("*")^3) * s_bold_italic_content^
 local u_bold_italic = lpeg.C( lpeg.P("_")^3 * u_bold_italic_content^1 * lpeg.P("_")^3 ) / md_str.bold_italic;
 local bold_italic = s_bold_italic + u_bold_italic;
 
-local code_content = lpeg.P("\\`") + ( 1 - lpeg.P("`") );
-local code = lpeg.C( at_valid * lpeg.P("`")^1 * code_content^1 * lpeg.P("`")^1 ) / md_str.code;
+--[[
+	FIX(#548): Correctly handle backticks in inline code
+
+	Markdown allows backticks(`) inside code spans as long
+	as it doesn't match the start delimiter.
+
+	https://github.github.com/gfm/#code-spans
+
+	`tree-sitter-markdown` allows backticks inside code spans
+	as long as it's **less** than the start delimiter.
+
+	Original fix by: @bojanstrkovski-21
+
+	TODO: See if performance is affected by `lpeg.Cmt()`
+]]
+
+local code_delim = lpeg.P("`")^1
+local code_delim_open = lpeg.Cg(code_delim, "code_delim")
+local code_delim_close = lpeg.Cmt(
+	lpeg.C(code_delim) * lpeg.Cb("code_delim"),
+	function (_, _, delim, start_delim)
+		return #delim >= #start_delim;
+	end
+);
+
+local code_content = lpeg.P("\\`")
+	+ ( 1 - lpeg.P("`") )
+	+ lpeg.Cmt(
+		lpeg.C(code_delim) * lpeg.Cb("code_delim"),
+		function (_, _, delim, start_delim)
+			return #delim < #start_delim;
+		end
+	);
+local code = lpeg.C( at_valid * code_delim_open * code_content^1 * code_delim_close ) / md_str.code;
 
 local footnote_label_char = lpeg.R("09", "az", "AZ") + lpeg.S("-_.");
 local footnote = lpeg.C( lpeg.P("[^") * footnote_label_char^1 * lpeg.P("]") ) / md_str.footnote;
